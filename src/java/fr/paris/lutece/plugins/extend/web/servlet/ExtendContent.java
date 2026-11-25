@@ -36,6 +36,7 @@ package fr.paris.lutece.plugins.extend.web.servlet;
 import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTO;
 import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTOFilter;
 import fr.paris.lutece.plugins.extend.service.IExtendableResourceManager;
+import fr.paris.lutece.portal.business.page.Page;
 import fr.paris.lutece.portal.service.resource.IExtendableResource;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
 import fr.paris.lutece.plugins.extend.service.extender.ResourceExtenderService;
@@ -91,7 +92,7 @@ public class ExtendContent extends HttpServlet
         response.setContentType( CONTENT_TYPE_HTML );
         response.setCharacterEncoding( StandardCharsets.UTF_8.name( ) );
 
-        if ( !isExistingResource( resourceExtender, CDI.current( ).select( IExtendableResourceManager.class ).get( ) ) )
+        if ( !isExistingResource( resourceExtender, CDI.current( ).select( IExtendableResourceManager.class ).get( ), request ) )
         {
             return;
         }
@@ -113,9 +114,11 @@ public class ExtendContent extends HttpServlet
      *            the extender read from the request
      * @param resourceManager
      *            the manager of the extendable resources
+     * @param request
+     *            the request
      * @return true if the extenders of the resource can be rendered
      */
-    static boolean isExistingResource( ResourceExtenderDTO resourceExtender, IExtendableResourceManager resourceManager )
+    static boolean isExistingResource( ResourceExtenderDTO resourceExtender, IExtendableResourceManager resourceManager, HttpServletRequest request )
     {
         String strIdResource = resourceExtender.getIdExtendableResource( );
         String strResourceType = resourceExtender.getExtendableResourceType( );
@@ -134,6 +137,12 @@ public class ExtendContent extends HttpServlet
         // the page service of the core returns an empty page (id 0) for an unknown id
         IExtendableResource resource = resourceManager.getResource( strIdResource, strResourceType );
 
-        return ( resource != null ) && strIdResource.equals( resource.getIdExtendableResource( ) );
+        if ( ( resource == null ) || !strIdResource.equals( resource.getIdExtendableResource( ) ) )
+        {
+            return false;
+        }
+
+        // a page restricted to a role the visitor does not hold: same rule as the portal
+        return !( resource instanceof Page ) || ( (Page) resource ).isVisible( request );
     }
 }

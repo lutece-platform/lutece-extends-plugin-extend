@@ -42,7 +42,15 @@ import fr.paris.lutece.test.LuteceTestCase;
 import fr.paris.lutece.test.mocks.MockHttpServletRequest;
 import fr.paris.lutece.test.mocks.MockHttpServletResponse;
 
+import fr.paris.lutece.portal.business.page.Page;
+import fr.paris.lutece.portal.service.page.PageExtendableResourceService;
+import fr.paris.lutece.portal.service.resource.IExtendableResource;
+import fr.paris.lutece.portal.service.resource.IExtendableResourceService;
+
 import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -172,6 +180,67 @@ public class ExtendContentTest extends LuteceTestCase
                 _hitService.removeByResource( "1", RESOURCE_TYPE );
             }
         }
+    }
+
+    /**
+     * A page restricted to a role the visitor does not hold is not rendered (same rule as the portal: Page.isVisible).
+     */
+    @Test
+    public void testPageNotVisibleIsNotRendered( )
+    {
+        Page restricted = new Page( )
+        {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isVisible( HttpServletRequest request )
+            {
+                return false;
+            }
+        };
+        restricted.setId( 42 );
+
+        Page open = new Page( );
+        open.setId( 43 );
+
+        ResourceExtenderDTO extender = new ResourceExtenderDTO( );
+        extender.setExtenderType( EXTENDER_TYPE );
+        extender.setExtendableResourceType( RESOURCE_TYPE );
+
+        extender.setIdExtendableResource( "42" );
+        assertFalse( ExtendContent.isExistingResource( extender, pageManager( restricted ), new MockHttpServletRequest( ) ) );
+        extender.setIdExtendableResource( "43" );
+        assertTrue( ExtendContent.isExistingResource( extender, pageManager( open ), new MockHttpServletRequest( ) ) );
+    }
+
+    private static IExtendableResourceManager pageManager( Page page )
+    {
+        return new IExtendableResourceManager( )
+        {
+            @Override
+            public List<IExtendableResourceService> getExtendableResourceServices( )
+            {
+                return List.of( );
+            }
+
+            @Override
+            public IExtendableResourceService getExtendableResourceService( String strResourceType )
+            {
+                return new PageExtendableResourceService( );
+            }
+
+            @Override
+            public IExtendableResource getResource( String strIdResource, String strResourceType )
+            {
+                return page;
+            }
+
+            @Override
+            public boolean useDefaultExtendableResourceService( String strIdResource, String strResourceType )
+            {
+                return false;
+            }
+        };
     }
 
     private ResourceExtenderDTO newWildcardHitExtender( )
