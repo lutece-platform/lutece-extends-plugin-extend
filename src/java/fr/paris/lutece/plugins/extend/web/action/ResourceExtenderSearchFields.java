@@ -165,7 +165,7 @@ public class ResourceExtenderSearchFields implements IResourceExtenderSearchFiel
     @Override
     public void setSortedAttributeName( HttpServletRequest request )
     {
-        if ( StringUtils.isNotBlank( request.getParameter( Parameters.SORTED_ATTRIBUTE_NAME ) ) )
+        if ( ResourceExtenderDTOFilter.isSortableAttribute( request.getParameter( Parameters.SORTED_ATTRIBUTE_NAME ) ) )
         {
             _strSortedAttributeName = request.getParameter( Parameters.SORTED_ATTRIBUTE_NAME );
         }

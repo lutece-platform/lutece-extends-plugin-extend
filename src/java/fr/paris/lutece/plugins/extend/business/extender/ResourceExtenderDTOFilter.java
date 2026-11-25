@@ -42,6 +42,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.Serializable;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.Set;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -54,6 +55,9 @@ public class ResourceExtenderDTOFilter implements Serializable
 {
     /** The Constant WILDCARD_ID_RESOURCE. */
     public static final String WILDCARD_ID_RESOURCE = "*";
+
+    /** The columns the extender list can be sorted on (the value is written in the ORDER BY clause). */
+    public static final Set<String> SORTABLE_ATTRIBUTES = Set.of( "id_extender", "extender_type", "id_resource", "resource_type", "is_active" );
     private static final long serialVersionUID = -8695505212483945673L;
     private static final String SQL_WHERE = " WHERE ";
     private static final String SQL_AND = " AND ";
@@ -305,7 +309,19 @@ public class ResourceExtenderDTOFilter implements Serializable
      */
     public boolean containsAttributeName( )
     {
-        return StringUtils.isNotBlank( _strSortedAttributeName );
+        return isSortableAttribute( _strSortedAttributeName );
+    }
+
+    /**
+     * Tells whether the extender list can be sorted on an attribute.
+     *
+     * @param strAttributeName
+     *            the attribute name
+     * @return true if the attribute is a sortable column
+     */
+    public static boolean isSortableAttribute( String strAttributeName )
+    {
+        return ( strAttributeName != null ) && SORTABLE_ATTRIBUTES.contains( strAttributeName );
     }
 
     /**
