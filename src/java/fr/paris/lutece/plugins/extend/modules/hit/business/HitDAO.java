@@ -62,6 +62,8 @@ public class HitDAO implements IHitDAO
     private static final String SQL_QUERY_DELETE = " DELETE FROM extend_extender_hit WHERE id_hit = ? ";
     private static final String SQL_QUERY_DELETE_BY_RESOURCE = " DELETE FROM extend_extender_hit WHERE resource_type = ? ";
     private static final String SQL_QUERY_FILTER_BY_ID_RESOURCE = " AND id_resource = ? ";
+    private static final String SQL_QUERY_FILTER_WITHOUT_SPECIFIC_EXTENDER = " AND id_resource NOT IN ( SELECT id_resource FROM extend_resource_extender WHERE extender_type = ? AND resource_type = ? AND id_resource <> ? ) ";
+    private static final String EXTENDER_TYPE_HIT = "hit";
     private static final String SQL_QUERY_SELECT_ID_MOST_HITED_RESOURCES = " SELECT DISTINCT(id_resource) FROM extend_extender_hit WHERE resource_type = ? ORDER BY nb_hits  ";
     private static final String SQL_QUERY_SELECT_ALL = " SELECT id_hit, id_resource, resource_type, nb_hits FROM extend_extender_hit ";
     private static final String SQL_QUERY_SELECT = SQL_QUERY_SELECT_ALL + " WHERE id_hit = ? ";
@@ -149,12 +151,11 @@ public class HitDAO implements IHitDAO
     @Override
     public void deleteByResource( String strIdResource, String strResourceType, Plugin plugin )
     {
+        boolean bWildcard = ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE.equals( strIdResource );
         StringBuilder sbSql = new StringBuilder( SQL_QUERY_DELETE_BY_RESOURCE );
 
-        if ( !ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE.equals( strIdResource ) )
-        {
-            sbSql.append( SQL_QUERY_FILTER_BY_ID_RESOURCE );
-        }
+        // the wildcard keeps the hits of the resources that keep their own hit extender
+        sbSql.append( bWildcard ? SQL_QUERY_FILTER_WITHOUT_SPECIFIC_EXTENDER : SQL_QUERY_FILTER_BY_ID_RESOURCE );
 
         try ( DAOUtil daoUtil = new DAOUtil( sbSql.toString( ), plugin ) )
         {
@@ -162,7 +163,13 @@ public class HitDAO implements IHitDAO
             int nIndex = 0;
             daoUtil.setString( ++nIndex, strResourceType );
 
-            if ( !ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE.equals( strIdResource ) )
+            if ( bWildcard )
+            {
+                daoUtil.setString( ++nIndex, EXTENDER_TYPE_HIT );
+                daoUtil.setString( ++nIndex, strResourceType );
+                daoUtil.setString( ++nIndex, ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE );
+            }
+            else
             {
                 daoUtil.setString( ++nIndex, strIdResource );
             }
