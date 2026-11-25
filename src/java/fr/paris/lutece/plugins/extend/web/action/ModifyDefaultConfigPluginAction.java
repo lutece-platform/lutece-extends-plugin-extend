@@ -34,7 +34,7 @@
 package fr.paris.lutece.plugins.extend.web.action;
 
 import fr.paris.lutece.api.user.User;
-import fr.paris.lutece.plugins.extend.business.type.ExtendableResourceType;
+import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTO;
 import fr.paris.lutece.plugins.extend.service.ExtendableResourceResourceIdService;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtender;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
@@ -110,7 +110,8 @@ public class ModifyDefaultConfigPluginAction extends AbstractPluginAction<IResou
     @Override
     public void fillModel( HttpServletRequest request, AdminUser adminUser, Map<String, Object> model )
     {
-        model.put( MARK_PERMISSION_MODIFY_CONFIG, RBACService.isAuthorized( ExtendableResourceType.RESOURCE_TYPE, RBAC.WILDCARD_RESOURCES_ID,
+        // same resource type and permission as the default configuration screen (ResourceExtenderJspBean.getModifyDefaultConfig)
+        model.put( MARK_PERMISSION_MODIFY_CONFIG, RBACService.isAuthorized( ResourceExtenderDTO.RESOURCE_TYPE, RBAC.WILDCARD_RESOURCES_ID,
                 ExtendableResourceResourceIdService.PERMISSION_MODIFY_CONFIGURATION, (User) adminUser ) );
 
         List<IResourceExtender> listExtenders = _extenderService.getResourceExtenders( );
