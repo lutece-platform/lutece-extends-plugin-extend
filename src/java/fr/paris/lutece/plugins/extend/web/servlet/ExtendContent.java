@@ -34,11 +34,15 @@
 package fr.paris.lutece.plugins.extend.web.servlet;
 
 import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTO;
+import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTOFilter;
+import fr.paris.lutece.plugins.extend.service.IExtendableResourceManager;
+import fr.paris.lutece.portal.service.resource.IExtendableResource;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
 import fr.paris.lutece.plugins.extend.service.extender.ResourceExtenderService;
 import fr.paris.lutece.portal.service.util.AppLogService;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -61,6 +65,7 @@ public class ExtendContent extends HttpServlet
 {
     private static final long serialVersionUID = 21000508333817457L;
     private static final String CONTENT_TYPE_HTML = "text/html";
+    private static final String SQL_PATTERN_CHARACTERS = "%*";
 
     /**
      * {@inheritDoc}
@@ -83,14 +88,52 @@ public class ExtendContent extends HttpServlet
             AppLogService.error( "Unable to fetch data from request", e );
         }
 
+        response.setContentType( CONTENT_TYPE_HTML );
+        response.setCharacterEncoding( StandardCharsets.UTF_8.name( ) );
+
+        if ( !isExistingResource( resourceExtender, CDI.current( ).select( IExtendableResourceManager.class ).get( ) ) )
+        {
+            return;
+        }
+
         IResourceExtenderService extenderService = CDI.current( ).select( ResourceExtenderService.class ).get( );
         String strHtml = extenderService.getContent( resourceExtender.getIdExtendableResource( ), resourceExtender.getExtendableResourceType( ),
                 resourceExtender.getExtenderType( ), resourceExtender.getParameters( ), request );
 
-        response.setContentType( CONTENT_TYPE_HTML );
-        response.setCharacterEncoding( StandardCharsets.UTF_8.name( ) );
-
         PrintWriter out = response.getWriter( );
         out.println( strHtml );
+    }
+
+    /**
+     * Tells whether the request names one resource that can be extended: an extender type, a resource id and a resource type, none of them
+     * blank, no wildcard id nor SQL pattern in the type, and a resource that exists when a service of its type can look it up. The servlet is
+     * anonymous: without this check, any request would create hits and history rows for invented resources, or fail on a null resource.
+     *
+     * @param resourceExtender
+     *            the extender read from the request
+     * @param resourceManager
+     *            the manager of the extendable resources
+     * @return true if the extenders of the resource can be rendered
+     */
+    static boolean isExistingResource( ResourceExtenderDTO resourceExtender, IExtendableResourceManager resourceManager )
+    {
+        String strIdResource = resourceExtender.getIdExtendableResource( );
+        String strResourceType = resourceExtender.getExtendableResourceType( );
+
+        if ( StringUtils.isAnyBlank( resourceExtender.getExtenderType( ), strIdResource, strResourceType )
+                || ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE.equals( strIdResource ) || StringUtils.containsAny( strResourceType, SQL_PATTERN_CHARACTERS ) )
+        {
+            return false;
+        }
+
+        if ( resourceManager.getExtendableResourceService( strResourceType ) == null )
+        {
+            return true;
+        }
+
+        // the page service of the core returns an empty page (id 0) for an unknown id
+        IExtendableResource resource = resourceManager.getResource( strIdResource, strResourceType );
+
+        return ( resource != null ) && strIdResource.equals( resource.getIdExtendableResource( ) );
     }
 }
