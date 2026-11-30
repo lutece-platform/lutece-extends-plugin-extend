@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.extend.service.extender.history;
 
+import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTOFilter;
 import fr.paris.lutece.plugins.extend.business.extender.history.IResourceExtenderHistoryDAO;
 import fr.paris.lutece.plugins.extend.business.extender.history.ResourceExtenderHistory;
 import fr.paris.lutece.plugins.extend.business.extender.history.ResourceExtenderHistoryFilter;
@@ -192,7 +193,7 @@ public class ResourceExtenderHistoryService implements IResourceExtenderHistoryS
     }
 
     /**
-     * Fires the update event of an extended resource.
+     * Fires the update event of an extended resource (not for the wildcard id of the extenders of all the resources of a type).
      * 
      * @param strIdResource
      *            the id of the resource
@@ -201,6 +202,13 @@ public class ResourceExtenderHistoryService implements IResourceExtenderHistoryS
      */
     private void registerResourceEvent( String strIdResource, String strResourceType )
     {
+        if ( ResourceExtenderDTOFilter.WILDCARD_ID_RESOURCE.equals( strIdResource ) )
+        {
+            // an extender of all the resources of a type: no single resource changed, and the listeners read the id as the one of a
+            // resource
+            return;
+        }
+
         ResourceEvent formResponseEvent = new ResourceEvent( );
         formResponseEvent.setIdResource( strIdResource );
         formResponseEvent.setTypeResource( strResourceType );
