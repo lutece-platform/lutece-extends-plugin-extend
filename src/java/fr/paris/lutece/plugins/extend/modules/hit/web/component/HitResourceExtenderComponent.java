@@ -46,7 +46,8 @@ import fr.paris.lutece.plugins.extend.web.component.NoConfigResourceExtenderComp
 import fr.paris.lutece.portal.service.security.LuteceUser;
 import fr.paris.lutece.portal.service.security.SecurityService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.html.HtmlTemplate;
 
 import org.apache.commons.lang3.StringUtils;
@@ -73,6 +74,7 @@ import fr.paris.lutece.plugins.extend.business.extender.config.IExtenderConfig;
 @ApplicationScoped
 public class HitResourceExtenderComponent extends NoConfigResourceExtenderComponent
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     @Inject
     @Named( "extend.hitResourceExtender" )
@@ -216,7 +218,7 @@ public class HitResourceExtenderComponent extends NoConfigResourceExtenderCompon
             }
             else
             {
-                AppLogService.debug( "No {} found in {}", JSON_KEY_SHOW, jsonParameters );
+                LOGGER.debug( "No {} found in the parameters", JSON_KEY_SHOW );
             }
         }
 
@@ -243,7 +245,7 @@ public class HitResourceExtenderComponent extends NoConfigResourceExtenderCompon
             }
             else
             {
-                AppLogService.debug( "No {} found in {}", JSON_KEY_INCREMENT, jsonParameters );
+                LOGGER.debug( "No {} found in the parameters", JSON_KEY_INCREMENT );
             }
         }
 

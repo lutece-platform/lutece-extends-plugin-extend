@@ -38,7 +38,8 @@ import com.fasterxml.jackson.core.JsonParser.Feature;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  *
@@ -47,6 +48,7 @@ import fr.paris.lutece.portal.service.util.AppLogService;
  */
 public final class JSONUtils
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper( ).configure( Feature.ALLOW_UNQUOTED_FIELD_NAMES, true );
 
     /**
@@ -76,7 +78,7 @@ public final class JSONUtils
         }
         catch( IllegalArgumentException | JsonProcessingException iae )
         {
-            AppLogService.error( iae.getMessage( ), iae );
+            LOGGER.error( "The parameters of an extender are not valid JSON: {}", iae.getClass( ).getSimpleName( ) );
         }
 
         return null;

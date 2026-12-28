@@ -47,7 +47,8 @@ import fr.paris.lutece.portal.service.admin.AdminUserService;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.portal.web.util.LocalizedPaginator;
 import fr.paris.lutece.util.ReferenceItem;
@@ -92,6 +93,7 @@ import jakarta.enterprise.inject.Instance;
 @Named( "extend.resourceExtenderComponentManager" )
 public class ResourceExtenderComponentManager implements IResourceExtenderComponentManager
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The Constant BEAN_MANAGER. */
     public static final String BEAN_MANAGER = "extend.resourceExtenderComponentManager";
 
@@ -399,11 +401,11 @@ public class ResourceExtenderComponentManager implements IResourceExtenderCompon
                     }
                     catch( IllegalAccessException e )
                     {
-                        AppLogService.error( "Unable to fetch data from request", e );
+                        LOGGER.error( "The parameters of the request cannot be copied in the configuration of an extender", e );
                     }
                     catch( InvocationTargetException e )
                     {
-                        AppLogService.error( "Unable to fetch data from request", e );
+                        LOGGER.error( "The parameters of the request cannot be copied in the configuration of an extender", e );
                     }
 
                     // Check mandatory fields

@@ -58,7 +58,8 @@ import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.message.MessageHtml;
 import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.util.mvc.admin.MVCAdminJspBean;
 import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
@@ -92,6 +93,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller( controllerJsp = ResourceExtenderJspBean.JSP_MANAGE_RESOURCE_EXTENDERS, controllerPath = ResourceExtenderJspBean.CONTROLLER_PATH, right = ResourceExtenderJspBean.RIGHT_MANAGE_RESOURCE_EXTENDER, securityTokenEnabled = true )
 public class ResourceExtenderJspBean extends MVCAdminJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The right to manage the resource extenders. */
     public static final String RIGHT_MANAGE_RESOURCE_EXTENDER = "RESOURCE_EXTENDER_MANAGEMENT";
 
@@ -266,7 +268,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
 
         if ( action != null )
         {
-            AppLogService.debug( "Processing resource action {}", action.getName( ) );
+            LOGGER.debug( "Processing resource action {}", action.getName( ) );
 
             return getPluginActionContent( request, action.process( request, _response, getUser( ), _resourceExtenderSearchFields ) );
         }
@@ -300,7 +302,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
 
         if ( action != null )
         {
-            AppLogService.debug( "Processing resource action {}", action.getName( ) );
+            LOGGER.debug( "Processing resource action {}", action.getName( ) );
 
             return getPluginActionContent( request, action.process( request, _response, getUser( ), _resourceExtenderSearchFields ) );
         }
@@ -501,7 +503,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
         }
         catch( Exception ex )
         {
-            AppLogService.error( "{} when creating a default resource extender", ex.getMessage( ), ex );
+            LOGGER.error( "Error when creating a default resource extender", ex );
             _defaultResourceService.remove( resource.getIdExtendableResource( ), resource.getExtendableResourceType( ) );
 
             return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
@@ -572,7 +574,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
             }
             catch( Exception ex )
             {
-                AppLogService.error( "{} when deleting a resource extender", ex.getMessage( ), ex );
+                LOGGER.error( "Error when deleting a resource extender", ex );
 
                 return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE,
                         AdminMessage.TYPE_ERROR, getManageReturnUrl( request ) ) );
@@ -596,7 +598,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
                 }
                 catch( Exception ex )
                 {
-                    AppLogService.error( "{} when deleting a default resource extender", ex.getMessage( ), ex );
+                    LOGGER.error( "Error when deleting a default resource extender", ex );
 
                     return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE,
                             AdminMessage.TYPE_ERROR, getManageReturnUrl( request ) ) );
@@ -1024,7 +1026,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
         }
         catch( ExtendErrorException e )
         {
-            AppLogService.debug( e.getErrorMessage( ), e );
+            LOGGER.debug( e.getErrorMessage( ), e );
 
             // the message of the exception is HTML the application built (i18n messages, list of the constraint violations)
             Object [ ] params = {
@@ -1256,7 +1258,7 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
         }
         catch( Exception ex )
         {
-            AppLogService.error( "{} when creating a resource extender", ex.getMessage( ), ex );
+            LOGGER.error( "Error when creating a resource extender", ex );
             _extenderService.remove( resourceExtender.getIdExtender( ) );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,

@@ -40,7 +40,8 @@ import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
 import fr.paris.lutece.portal.business.page.Page;
 import fr.paris.lutece.portal.service.content.ContentPostProcessor;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.util.html.HtmlTemplate;
@@ -71,6 +72,7 @@ import jakarta.inject.Named;
 @Named( "extend.extendableContentPostProcessor" )
 public class ExtendableContentPostProcessor implements ContentPostProcessor
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * Name of this bean
      */
@@ -179,7 +181,7 @@ public class ExtendableContentPostProcessor implements ContentPostProcessor
 
             if ( nPos < 0 )
             {
-                AppLogService.error( "ExtendableContentPostProcessor Service : no BODY end tag found" );
+                LOGGER.debug( "The page has no BODY end tag, the content of the extenders is not added" );
 
                 return strHtmlContent;
             }

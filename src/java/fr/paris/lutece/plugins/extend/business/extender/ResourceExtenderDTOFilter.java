@@ -33,7 +33,8 @@
  */
 package fr.paris.lutece.plugins.extend.business.extender;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.sql.DAOUtil;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -53,6 +54,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class ResourceExtenderDTOFilter implements Serializable
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The Constant WILDCARD_ID_RESOURCE. */
     public static final String WILDCARD_ID_RESOURCE = "*";
 
@@ -123,11 +125,11 @@ public class ResourceExtenderDTOFilter implements Serializable
         }
         catch( IllegalAccessException e )
         {
-            AppLogService.error( "Unable to fetch data from request", e );
+            LOGGER.error( "The parameters of the request cannot be copied in the filter of the extenders", e );
         }
         catch( InvocationTargetException e )
         {
-            AppLogService.error( "Unable to fetch data from request", e );
+            LOGGER.error( "The parameters of the request cannot be copied in the filter of the extenders", e );
         }
     }
 

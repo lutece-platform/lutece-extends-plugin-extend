@@ -40,7 +40,8 @@ import fr.paris.lutece.portal.business.page.Page;
 import fr.paris.lutece.portal.service.resource.IExtendableResource;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
 import fr.paris.lutece.plugins.extend.service.extender.ResourceExtenderService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -64,6 +65,7 @@ import jakarta.enterprise.inject.spi.CDI;
  */
 public class ExtendContent extends HttpServlet
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final long serialVersionUID = 21000508333817457L;
     private static final String CONTENT_TYPE_HTML = "text/html";
     private static final String SQL_PATTERN_CHARACTERS = "%*";
@@ -82,11 +84,11 @@ public class ExtendContent extends HttpServlet
         }
         catch( IllegalAccessException e )
         {
-            AppLogService.error( "Unable to fetch data from request", e );
+            LOGGER.error( "The parameters of the request cannot be copied in the extender to display", e );
         }
         catch( InvocationTargetException e )
         {
-            AppLogService.error( "Unable to fetch data from request", e );
+            LOGGER.error( "The parameters of the request cannot be copied in the extender to display", e );
         }
 
         response.setContentType( CONTENT_TYPE_HTML );

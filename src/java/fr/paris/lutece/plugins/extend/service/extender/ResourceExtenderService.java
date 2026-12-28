@@ -45,7 +45,8 @@ import fr.paris.lutece.portal.business.user.AdminUser;
 import fr.paris.lutece.portal.service.plugin.Plugin;
 import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.resource.IExtendableResource;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.ReferenceList;
 
 import org.apache.commons.lang3.StringUtils;
@@ -77,6 +78,7 @@ import fr.paris.lutece.portal.service.cache.LuteceCache;
 @Named( "extend.resourceExtenderService" )
 public class ResourceExtenderService implements IResourceExtenderService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** Extender type of the markers that render every extender of a resource */
     public static final String EXTENDER_TYPE_ALL = "all";
 
@@ -359,7 +361,7 @@ public class ResourceExtenderService implements IResourceExtenderService
 
             if ( ( listResources == null ) || listResources.isEmpty( ) )
             {
-                AppLogService.debug( "No ResourceExtenderDTO found for {}, {}, {}.", strExtenderType, strIdExtendableResource, strExtendableResourceType );
+                LOGGER.debug( "No ResourceExtenderDTO found for {}, {}, {}.", strExtenderType, strIdExtendableResource, strExtendableResourceType );
 
                 return null;
             }
@@ -381,7 +383,7 @@ public class ResourceExtenderService implements IResourceExtenderService
             }
             else
             {
-                AppLogService.getLogger( ).warn( "More than 2 ResourceExtenderDTO found for {}, {}, {}.", strExtenderType, strIdExtendableResource,
+                LOGGER.warn( "More than 2 ResourceExtenderDTO found for {}, {}, {}.", strExtenderType, strIdExtendableResource,
                         strExtendableResourceType );
 
                 return null;

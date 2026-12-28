@@ -39,7 +39,8 @@ import fr.paris.lutece.plugins.extend.business.extender.ResourceExtenderDTO;
 import fr.paris.lutece.plugins.extend.business.extender.config.IExtenderConfig;
 import fr.paris.lutece.plugins.extend.business.extender.config.IExtenderConfigDAO;
 import fr.paris.lutece.plugins.extend.service.extender.IResourceExtenderService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
@@ -56,6 +57,7 @@ import fr.paris.lutece.portal.service.cache.LuteceCache;
 @Named( "extend.resourceExtenderConfigService" )
 public class ResourceExtenderConfigService implements IResourceExtenderConfigService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private IExtenderConfigDAO<IExtenderConfig> _extenderConfigDAO;
 
     private IResourceExtenderService _extenderService;
@@ -196,7 +198,7 @@ public class ResourceExtenderConfigService implements IResourceExtenderConfigSer
             }
             catch( Exception e )
             {
-                AppLogService.error( e.getMessage( ), e );
+                LOGGER.error( "The configuration of an extender has not the expected type", e );
             }
         }
 
