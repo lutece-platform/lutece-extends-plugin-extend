@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.extend.util;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import org.apache.commons.lang3.StringUtils;
 import com.fasterxml.jackson.core.JsonParser.Feature;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -49,6 +50,7 @@ import org.apache.logging.log4j.Logger;
 public final class JSONUtils
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog PARAMETER_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper( ).configure( Feature.ALLOW_UNQUOTED_FIELD_NAMES, true );
 
     /**
@@ -78,7 +80,8 @@ public final class JSONUtils
         }
         catch( IllegalArgumentException | JsonProcessingException iae )
         {
-            LOGGER.error( "The parameters of an extender are not valid JSON: {}", iae.getClass( ).getSimpleName( ) );
+            PARAMETER_ERRORS.warnWithoutException( "json", "The parameters of an extender marker in a page are not valid JSON, they are ignored: "
+                    + iae.getClass( ).getSimpleName( ) );
         }
 
         return null;

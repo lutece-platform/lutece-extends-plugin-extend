@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.extend.web;
 
+import fr.paris.lutece.portal.service.util.LoggedName;
 import fr.paris.lutece.api.user.User;
 import org.apache.commons.lang3.Strings;
 import fr.paris.lutece.plugins.extend.business.DefaultExtendableResource;
@@ -503,7 +504,8 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
         }
         catch( Exception ex )
         {
-            LOGGER.error( "Error when creating a default resource extender", ex );
+            LOGGER.error( "The default resource {} of type {} cannot be created", LoggedName.of( resource.getIdExtendableResource( ) ),
+                    LoggedName.of( resource.getExtendableResourceType( ) ), ex );
             _defaultResourceService.remove( resource.getIdExtendableResource( ), resource.getExtendableResourceType( ) );
 
             return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
@@ -574,7 +576,8 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
             }
             catch( Exception ex )
             {
-                LOGGER.error( "Error when deleting a resource extender", ex );
+                LOGGER.error( "The extender {} ({}) of the resource {} of type {} cannot be deleted", nIdExtender, resourceExtender.getExtenderType( ),
+                        resourceExtender.getIdExtendableResource( ), resourceExtender.getExtendableResourceType( ), ex );
 
                 return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE,
                         AdminMessage.TYPE_ERROR, getManageReturnUrl( request ) ) );
@@ -583,6 +586,8 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
             _extenderService.doDeleteResourceAddOn( resourceExtender );
             _resourceExtenderHistoryService.removeByResource( resourceExtender.getExtenderType( ), resourceExtender.getIdExtendableResource( ),
                     resourceExtender.getExtendableResourceType( ) );
+            LOGGER.info( "The extender {} ({}) of the resource {} of type {} and its history are deleted by the administrator {}", nIdExtender,
+                    resourceExtender.getExtenderType( ), resourceExtender.getIdExtendableResource( ), resourceExtender.getExtendableResourceType( ), getUser( ).getUserId( ) );
 
             ResourceExtenderDTOFilter filter = new ResourceExtenderDTOFilter( );
             filter.setFilterIdExtendableResource( resourceExtender.getIdExtendableResource( ) );
@@ -598,7 +603,8 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
                 }
                 catch( Exception ex )
                 {
-                    LOGGER.error( "Error when deleting a default resource extender", ex );
+                    LOGGER.error( "The default resource {} of type {} cannot be deleted, its extender {} is deleted", resourceExtender.getIdExtendableResource( ),
+                            resourceExtender.getExtendableResourceType( ), nIdExtender, ex );
 
                     return redirect( request, AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE,
                             AdminMessage.TYPE_ERROR, getManageReturnUrl( request ) ) );
@@ -1258,7 +1264,8 @@ public class ResourceExtenderJspBean extends MVCAdminJspBean
         }
         catch( Exception ex )
         {
-            LOGGER.error( "Error when creating a resource extender", ex );
+            LOGGER.error( "The extender {} of the resource {} of type {} cannot be created", LoggedName.of( resourceExtender.getExtenderType( ) ),
+                    LoggedName.of( resourceExtender.getIdExtendableResource( ) ), LoggedName.of( resourceExtender.getExtendableResourceType( ) ), ex );
             _extenderService.remove( resourceExtender.getIdExtender( ) );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
